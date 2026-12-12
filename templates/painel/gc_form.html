@@ -1,0 +1,177 @@
+{% extends "painel/base_painel.html" %}
+
+{% block painel_title %}{{ titulo }}{% endblock %}
+
+{% block extra_head %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+{% endblock %}
+
+{% block painel_content %}
+<div class="flex items-center justify-between gap-4">
+  <div>
+    <h1 class="font-display text-2xl font-extrabold uppercase tracking-tight text-white">{{ titulo }}</h1>
+    <p class="text-xs text-slate-400 mt-0.5">Clique no mapa ao lado para marcar a latitude e longitude aproximada do bairro.</p>
+  </div>
+  <a href="{% url 'painel:gcs_lista' %}"
+     class="rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-xs font-bold text-slate-300 hover:text-white transition">
+    ← Voltar
+  </a>
+</div>
+
+<div class="grid lg:grid-cols-12 gap-6">
+  <form method="post" class="lg:col-span-7 rounded-3xl border border-slate-800 bg-[#101827] p-6 space-y-4">
+    {% csrf_token %}
+
+    {% if form.errors %}
+      <div class="rounded-2xl border border-rose-500/40 bg-rose-500/15 p-3 text-xs text-rose-200">
+        Verifique os campos destacados abaixo.
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Nome do GC *</label>
+        {{ form.nome }}
+        {% if form.nome.errors %}<p class="mt-1 text-xs text-rose-400">{{ form.nome.errors|join:", " }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Categoria *</label>
+        {{ form.categoria }}
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-4">
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Cidade *</label>
+        {{ form.cidade }}
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Bairro *</label>
+        {{ form.bairro }}
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Região</label>
+        {{ form.regiao }}
+      </div>
+    </div>
+
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Ponto de Referência Público *</label>
+      {{ form.ponto_referencia_publico }}
+      {% if form.ponto_referencia_publico.errors %}<p class="mt-1 text-xs text-rose-400">{{ form.ponto_referencia_publico.errors|join:", " }}</p>{% endif %}
+    </div>
+
+    <div class="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-4 space-y-2">
+      <label class="block text-xs font-bold uppercase tracking-wider text-amber-300">
+        Endereço Privado do Anfitrião (Uso Interno / LGPD — Nunca exibido no mapa público)
+      </label>
+      {{ form.endereco_privado }}
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-4">
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">CEP Aproximado</label>
+        {{ form.cep_aproximado }}
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Latitude *</label>
+        {{ form.latitude }}
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Longitude *</label>
+        {{ form.longitude }}
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-3 gap-4">
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Dia da Semana *</label>
+        {{ form.dia_semana }}
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Horário *</label>
+        {{ form.horario }}
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Modalidade</label>
+        {{ form.modalidade }}
+      </div>
+    </div>
+
+    <div class="grid sm:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Líderes (Nome Público) *</label>
+        {{ form.lideres_publicos }}
+        {% if form.lideres_publicos.errors %}<p class="mt-1 text-xs text-rose-400">{{ form.lideres_publicos.errors|join:", " }}</p>{% endif %}
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">WhatsApp de Contato</label>
+        {{ form.whatsapp_contato }}
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-6 pt-2">
+      <label class="flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
+        {{ form.vagas_abertas }} Vagas abertas
+      </label>
+      <label class="flex items-center gap-2 text-xs font-bold text-slate-200 cursor-pointer">
+        {{ form.ativo }} Ativo no mapa público
+      </label>
+    </div>
+
+    <div class="pt-3 flex items-center gap-3">
+      <button type="submit"
+              class="rounded-full bg-gradient-to-r from-[#FF7A00] to-amber-500 px-6 py-3 text-xs font-black uppercase tracking-wider text-slate-950 hover:brightness-110 transition cursor-pointer">
+        Salvar Grupo de Crescimento
+      </button>
+      <a href="{% url 'painel:gcs_lista' %}"
+         class="rounded-full border border-slate-700 bg-slate-900 px-5 py-3 text-xs font-bold text-slate-300 hover:text-white transition">
+        Cancelar
+      </a>
+    </div>
+  </form>
+
+  <!-- Mini-Mapa Interativo para escolher Lat/Lng -->
+  <div class="lg:col-span-5 rounded-3xl border border-slate-800 bg-[#101827] p-4 flex flex-col">
+    <p class="text-xs font-extrabold uppercase tracking-wider text-[#FF7A00] mb-2">
+      Localização no Mapa (clique para marcar)
+    </p>
+    <div id="painel-picker-map"
+         class="flex-1 min-h-[360px] rounded-2xl overflow-hidden border border-slate-800 gc-map-dark"
+         data-lat="{{ feira_lat }}"
+         data-lng="{{ feira_lng }}">
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const el = document.getElementById("painel-picker-map");
+  const latInput = document.getElementById("id_latitude");
+  const lngInput = document.getElementById("id_longitude");
+  if (!el || typeof L === "undefined" || !latInput || !lngInput) return;
+
+  const initLat = parseFloat(latInput.value || el.dataset.lat || "-12.259720");
+  const initLng = parseFloat(lngInput.value || el.dataset.lng || "-38.964720");
+  const tileUrl = document.body.dataset.tileUrl || "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+
+  const map = L.map("painel-picker-map").setView([initLat, initLng], 14);
+  L.tileLayer(tileUrl, { maxZoom: 19, subdomains: "abcd" }).addTo(map);
+  const marker = L.marker([initLat, initLng], { draggable: true }).addTo(map);
+
+  function atualizar(lat, lng) {
+    latInput.value = lat.toFixed(6);
+    lngInput.value = lng.toFixed(6);
+    marker.setLatLng([lat, lng]);
+  }
+
+  map.on("click", (e) => atualizar(e.latlng.lat, e.latlng.lng));
+  marker.on("dragend", (e) => {
+    const p = e.target.getLatLng();
+    atualizar(p.lat, p.lng);
+  });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "painel/base_painel.html" %}
+
+{% block painel_title %}Gerenciar GCs{% endblock %}
+
+{% block painel_content %}
+<div class="flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="font-display text-2xl font-extrabold uppercase tracking-tight text-white">Grupos de Crescimento (GCs)</h1>
+    <p class="text-xs text-slate-400 mt-0.5">O campo <strong>Endereço Privado</strong> é exclusivo deste painel administrativo (LGPD).</p>
+  </div>
+  <a href="{% url 'painel:gc_criar' %}"
+     class="rounded-full bg-gradient-to-r from-[#FF7A00] to-amber-500 px-5 py-2.5 text-xs font-black uppercase tracking-wider text-slate-950 hover:brightness-110 transition">
+    + Novo GC
+  </a>
+</div>
+
+<form method="get" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-3 rounded-2xl border border-slate-800 bg-[#101827] p-4">
+  <input type="search"
+         name="q"
+         value="{{ q }}"
+         placeholder="Buscar nome, bairro, líderes..."
+         class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-[#FF7A00] focus:outline-none">
+  <select name="categoria" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-[#FF7A00] focus:outline-none">
+    <option value="">Todas as categorias</option>
+    {% for cat in categorias %}
+      <option value="{{ cat.slug }}" {% if cat_slug == cat.slug %}selected{% endif %}>{{ cat.nome }}</option>
+    {% endfor %}
+  </select>
+  <select name="cidade" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-[#FF7A00] focus:outline-none">
+    <option value="">Todas as cidades</option>
+    {% for c in cidades %}
+      <option value="{{ c }}" {% if cidade == c %}selected{% endif %}>{{ c }}</option>
+    {% endfor %}
+  </select>
+  <select name="ativo" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-[#FF7A00] focus:outline-none">
+    <option value="">Ativos e pausados</option>
+    <option value="1" {% if status_ativo == "1" %}selected{% endif %}>Somente ativos</option>
+    <option value="0" {% if status_ativo == "0" %}selected{% endif %}>Somente pausados</option>
+  </select>
+  <button type="submit" class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-4 py-2 text-xs font-bold text-white transition cursor-pointer">
+    Filtrar
+  </button>
+</form>
+
+<div class="rounded-3xl border border-slate-800 bg-[#101827] overflow-hidden">
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-xs">
+      <thead class="border-b border-slate-800 bg-slate-900/90 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+        <tr>
+          <th class="px-4 py-3">GC / Categoria</th>
+          <th class="px-4 py-3">Bairro &amp; Cidade</th>
+          <th class="px-4 py-3">Encontro / Líderes</th>
+          <th class="px-4 py-3">Endereço Privado (LGPD)</th>
+          <th class="px-4 py-3">Status</th>
+          <th class="px-4 py-3 text-right">Ações</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-800/80">
+        {% for gc in gcs %}
+          <tr class="hover:bg-slate-900/50 transition">
+            <td class="px-4 py-3">
+              <p class="font-bold text-white">{{ gc.nome }}</p>
+              <span class="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase" style="color: {{ gc.categoria.cor_hex }};">
+                <span class="h-2 w-2 rounded-full" style="background: {{ gc.categoria.cor_hex }};"></span>
+                {{ gc.categoria.nome }}
+              </span>
+            </td>
+            <td class="px-4 py-3">
+              <p class="font-semibold text-slate-200">{{ gc.bairro }}</p>
+              <p class="text-[11px] text-slate-400">{{ gc.cidade }}</p>
+            </td>
+            <td class="px-4 py-3">
+              <p class="text-slate-200">{{ gc.get_dia_semana_display }} · {{ gc.horario|time:"H:i" }}</p>
+              <p class="text-[11px] text-slate-400">{{ gc.lideres_publicos }}</p>
+            </td>
+            <td class="px-4 py-3 max-w-xs">
+              {% if gc.endereco_privado %}
+                <span class="text-[11px] text-amber-300/90">{{ gc.endereco_privado }}</span>
+              {% else %}
+                <span class="text-[11px] text-slate-500">Não informado</span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-3">
+              {% if gc.ativo %}
+                <span class="rounded-full bg-emerald-500/15 border border-emerald-500/35 px-2.5 py-0.5 text-[10px] font-bold text-emerald-300">Ativo</span>
+              {% else %}
+                <span class="rounded-full bg-slate-700/60 border border-slate-600 px-2.5 py-0.5 text-[10px] font-bold text-slate-300">Pausado</span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-3 text-right space-x-2 whitespace-nowrap">
+              <a href="{% url 'painel:gc_editar' gc.pk %}"
+                 class="inline-block rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-200 hover:border-[#FF7A00] transition">
+                Editar
+              </a>
+              <form method="post" action="{% url 'painel:gc_alternar_ativo' gc.pk %}" class="inline">
+                {% csrf_token %}
+                <button type="submit"
+                        class="rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-slate-300 hover:text-white transition cursor-pointer">
+                  {% if gc.ativo %}Pausar{% else %}Ativar{% endif %}
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="px-4 py-8 text-center text-slate-400">Nenhum GC encontrado com os filtros aplicados.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

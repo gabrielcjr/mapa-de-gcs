@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}{% block painel_title %}Painel Gestor{% endblock %} · Mapa de GCs{% endblock %}
+
+{% block body_class %}min-h-screen bg-[#0B1018] text-slate-100{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex flex-col">
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-[#0F1725]/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="{% url 'painel:dashboard' %}" class="flex items-center gap-2.5">
+          <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[#FF7A00] to-amber-400 text-xs font-black text-slate-950">GC</span>
+          <div>
+            <span class="block text-sm font-extrabold uppercase tracking-wider text-white leading-none">Painel Gestor</span>
+            <span class="block text-[11px] text-slate-400">Mapa de GCs · Feira de Santana</span>
+          </div>
+        </a>
+        <nav class="hidden md:flex items-center gap-1 ml-6 text-xs font-bold">
+          <a href="{% url 'painel:dashboard' %}" class="px-3 py-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition">Resumo</a>
+          <a href="{% url 'painel:gcs_lista' %}" class="px-3 py-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition">GCs</a>
+          <a href="{% url 'painel:categorias_lista' %}" class="px-3 py-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition">Categorias</a>
+          <a href="{% url 'painel:interessados_lista' %}" class="px-3 py-1.5 rounded-xl text-slate-300 hover:text-white hover:bg-slate-800 transition">Interessados</a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="{% url 'mapa:index' %}"
+           class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-200 hover:border-[#FF7A00] hover:text-orange-300 transition">
+          Ver Mapa Público
+        </a>
+        <form method="post" action="{% url 'painel:logout' %}" class="inline">
+          {% csrf_token %}
+          <button type="submit"
+                  class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-bold text-slate-400 hover:text-white transition cursor-pointer">
+            Sair
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Navegação Mobile -->
+    <nav class="flex md:hidden items-center gap-1 px-4 pb-2.5 overflow-x-auto text-xs font-bold">
+      <a href="{% url 'painel:dashboard' %}" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-200 whitespace-nowrap">Resumo</a>
+      <a href="{% url 'painel:gcs_lista' %}" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-200 whitespace-nowrap">GCs</a>
+      <a href="{% url 'painel:categorias_lista' %}" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-200 whitespace-nowrap">Categorias</a>
+      <a href="{% url 'painel:interessados_lista' %}" class="px-3 py-1 rounded-lg bg-slate-800 text-slate-200 whitespace-nowrap">Interessados</a>
+    </nav>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    {% if messages %}
+      <div class="space-y-2">
+        {% for msg in messages %}
+          <div class="rounded-2xl border border-orange-500/35 bg-orange-500/15 px-4 py-3 text-xs font-semibold text-orange-100">
+            {{ msg }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% block painel_content %}{% endblock %}
+  </main>
+</div>
+{% endblock %}

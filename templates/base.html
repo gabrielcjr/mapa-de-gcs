@@ -1,0 +1,27 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR" class="h-full">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Mapa de GCs · Feira de Santana{% endblock %}</title>
+  <meta name="description" content="GC Maps — Encontre Grupos de Crescimento (GCs) em Feira de Santana - BA, São Gonçalo dos Campos e Conceição do Jacuípe.">
+  <meta name="theme-color" content="#FF7A00">
+  <link rel="manifest" href="{% url 'mapa:pwa_manifest' %}">
+  <link rel="icon" href="{% static 'img/icon.svg' %}" type="image/svg+xml">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{% static 'css/output.css' %}">
+  <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}min-h-full bg-[#0B1018] text-slate-100{% endblock %}"
+      data-tile-url="{{ carto_tile_url }}">
+  {% block content %}{% endblock %}
+  {% block extra_scripts %}{% endblock %}
+</body>
+</html>

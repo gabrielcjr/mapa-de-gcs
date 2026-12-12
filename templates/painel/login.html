@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+
+{% block title %}Login Gestor · Mapa de GCs{% endblock %}
+
+{% block content %}
+<div class="min-h-screen flex items-center justify-center bg-[#0B1018] px-4 py-10">
+  <div class="w-full max-w-md rounded-3xl border border-slate-800 bg-[#101827] p-7 shadow-2xl space-y-6">
+    <div class="flex items-center gap-3">
+      <span class="inline-flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[#FF7A00] to-amber-400 text-sm font-black text-slate-950">GC</span>
+      <div>
+        <h1 class="font-display text-xl font-extrabold uppercase tracking-tight text-white">Painel Gestor</h1>
+        <p class="text-xs text-slate-400">Acesso restrito à equipe administrativa (`is_staff`)</p>
+      </div>
+    </div>
+
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="rounded-xl border border-rose-500/40 bg-rose-500/15 p-3 text-xs text-rose-200">
+          {{ msg }}
+        </div>
+      {% endfor %}
+    {% endif %}
+
+    {% if form.errors %}
+      <div class="rounded-xl border border-rose-500/40 bg-rose-500/15 p-3 text-xs text-rose-200">
+        Usuário ou senha inválidos. Verifique suas credenciais de administrador.
+      </div>
+    {% endif %}
+
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      <div>
+        <label for="{{ form.username.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+          Usuário
+        </label>
+        <input type="text"
+               name="{{ form.username.html_name }}"
+               id="{{ form.username.id_for_label }}"
+               required
+               autofocus
+               class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-[#FF7A00] focus:outline-none">
+      </div>
+      <div>
+        <label for="{{ form.password.id_for_label }}" class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">
+          Senha
+        </label>
+        <input type="password"
+               name="{{ form.password.html_name }}"
+               id="{{ form.password.id_for_label }}"
+               required
+               class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3.5 py-2.5 text-sm text-white focus:border-[#FF7A00] focus:outline-none">
+      </div>
+      <button type="submit"
+              class="w-full rounded-full bg-gradient-to-r from-[#FF7A00] to-amber-500 px-5 py-3 text-xs font-black uppercase tracking-wider text-slate-950 hover:brightness-110 transition cursor-pointer">
+        Entrar no Painel →
+      </button>
+    </form>
+
+    <div class="text-center pt-2 border-t border-slate-800">
+      <a href="{% url 'mapa:index' %}" class="text-xs font-semibold text-slate-400 hover:text-[#FF7A00] transition">
+        ← Voltar ao Mapa Público
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

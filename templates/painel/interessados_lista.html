@@ -1,0 +1,107 @@
+{% extends "painel/base_painel.html" %}
+
+{% block painel_title %}Interessados (Leads){% endblock %}
+
+{% block painel_content %}
+<div class="flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="font-display text-2xl font-extrabold uppercase tracking-tight text-white">Fila de Acolhimento</h1>
+    <p class="text-xs text-slate-400 mt-0.5">Pessoas interessadas em visitar um GC via botão “Quero Conhecer um GC”.</p>
+  </div>
+</div>
+
+<form method="get" class="grid sm:grid-cols-3 gap-3 rounded-2xl border border-slate-800 bg-[#101827] p-4">
+  <input type="search"
+         name="q"
+         value="{{ q }}"
+         placeholder="Buscar por nome, bairro ou WhatsApp..."
+         class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-[#FF7A00] focus:outline-none">
+  <select name="status" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-[#FF7A00] focus:outline-none">
+    <option value="">Todos os status</option>
+    {% for valor, label in status_choices %}
+      <option value="{{ valor }}" {% if status_filtro == valor %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 px-4 py-2 text-xs font-bold text-white transition cursor-pointer">
+    Filtrar Fila
+  </button>
+</form>
+
+<div class="space-y-4">
+  {% for lead in interessados %}
+    <div class="rounded-3xl border border-slate-800 bg-[#101827] p-5 grid lg:grid-cols-12 gap-4 items-center">
+      <div class="lg:col-span-5 space-y-1">
+        <div class="flex items-center gap-2">
+          <h2 class="text-sm font-extrabold text-white">{{ lead.nome }}</h2>
+          <span class="rounded-full border border-orange-500/35 bg-orange-500/15 px-2.5 py-0.5 text-[10px] font-bold uppercase text-orange-300">
+            {{ lead.get_status_display }}
+          </span>
+        </div>
+        <p class="text-xs text-slate-300">
+          <strong>{{ lead.bairro_preferencia }}</strong> ({{ lead.cidade }}) · WhatsApp: <strong>{{ lead.telefone_whatsapp }}</strong>
+        </p>
+        <p class="text-[11px] text-slate-400">
+          Categoria: {{ lead.categoria_preferencia.nome|default:"Qualquer" }} ·
+          Melhor dia: {{ lead.get_melhor_dia_display|default:"Flexível" }} ·
+          Recebido em {{ lead.criado_em|date:"d/m/Y H:i" }}
+        </p>
+        {% if lead.mensagem %}
+          <p class="text-xs text-slate-300 italic pt-1">“{{ lead.mensagem }}”</p>
+        {% endif %}
+        {% if lead.whatsapp_acolhimento_url %}
+          <div class="pt-2">
+            <a href="{{ lead.whatsapp_acolhimento_url }}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-3 py-1.5 text-xs font-bold text-emerald-300 hover:bg-emerald-500/30 transition">
+              Chamar no WhatsApp →
+            </a>
+          </div>
+        {% endif %}
+      </div>
+
+      <form method="post"
+            action="{% url 'painel:interessado_status' lead.pk %}"
+            class="lg:col-span-7 grid sm:grid-cols-3 gap-2.5 items-end">
+        {% csrf_token %}
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Status</label>
+          <select name="status" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-[#FF7A00] focus:outline-none">
+            {% for valor, label in status_choices %}
+              <option value="{{ valor }}" {% if lead.status == valor %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Direcionar para GC</label>
+          <select name="grupo_escolhido" class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs text-white focus:border-[#FF7A00] focus:outline-none">
+            <option value="">Sem grupo definido</option>
+            {% for gc in grupos_ativos %}
+              <option value="{{ gc.pk }}" {% if lead.grupo_escolhido_id == gc.pk %}selected{% endif %}>
+                {{ gc.nome }} ({{ gc.bairro }})
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <button type="submit"
+                  class="w-full rounded-xl bg-gradient-to-r from-[#FF7A00] to-amber-500 px-4 py-2 text-xs font-black uppercase text-slate-950 hover:brightness-110 transition cursor-pointer">
+            Atualizar
+          </button>
+        </div>
+        <div class="sm:col-span-3">
+          <input type="text"
+                 name="notas_internas"
+                 value="{{ lead.notas_internas }}"
+                 placeholder="Notas internas de acolhimento..."
+                 class="w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-200 focus:border-[#FF7A00] focus:outline-none">
+        </div>
+      </form>
+    </div>
+  {% empty %}
+    <div class="rounded-3xl border border-slate-800 bg-[#101827] p-8 text-center text-xs text-slate-400">
+      Nenhum interessado encontrado na fila.
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

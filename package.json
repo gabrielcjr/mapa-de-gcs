@@ -1,0 +1,14 @@
+{
+  "name": "mapa-de-gcs",
+  "version": "1.0.0",
+  "description": "Mapa de GCs (GC Maps) — Grupos de Crescimento em Feira de Santana - BA e Região",
+  "private": true,
+  "scripts": {
+    "build:css": "npx @tailwindcss/cli -i ./static/css/input.css -o ./static/css/output.css --minify",
+    "dev:css": "npx @tailwindcss/cli -i ./static/css/input.css -o ./static/css/output.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.3",
+    "tailwindcss": "^4.3.3"
+  }
+}

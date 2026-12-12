@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Privacidade e LGPD · Mapa de GCs{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-[#0B1018] text-slate-100 py-10 px-4 sm:px-6">
+  <div class="max-w-3xl mx-auto">
+    <div class="flex items-center justify-between gap-4 mb-8">
+      <a href="{% url 'mapa:index' %}"
+         class="inline-flex items-center gap-2 rounded-full border border-slate-800 bg-slate-900 px-4 py-2 text-xs font-bold text-slate-200 hover:border-[#FF7A00] hover:text-orange-300 transition">
+        ← Voltar ao Mapa
+      </a>
+      <span class="text-xs font-extrabold uppercase tracking-widest text-[#FF7A00]">
+        Privacidade &amp; LGPD
+      </span>
+    </div>
+
+    <div class="rounded-3xl border border-slate-800 bg-[#101827] p-6 sm:p-8 shadow-2xl space-y-6">
+      <div>
+        <h1 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-tight text-white">
+          Cuidado com pessoas, proteção aos lares.
+        </h1>
+        <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+          O <strong>Mapa de GCs</strong> foi desenvolvido seguindo os princípios de minimização de dados e segurança previstos na Lei Geral de Proteção de Dados (Lei nº 13.709/2018).
+        </p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4 text-sm">
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+          <h2 class="font-bold text-[#FF7A00] mb-1.5">1. Endereços Residenciais Protegidos</h2>
+          <p class="text-slate-300 text-xs leading-relaxed">
+            No mapa público exibimos apenas a região aproximada do bairro, ponto de referência público, dia, horário e nome público dos líderes. O endereço exato da residência anfitriã fica restrito à equipe pastoral e é enviado somente após contato direto.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+          <h2 class="font-bold text-[#FF7A00] mb-1.5">2. Sem Documentos Pessoais (CPF)</h2>
+          <p class="text-slate-300 text-xs leading-relaxed">
+            Todos os campos públicos e o formulário de interesse contam com validação automática que impede a gravação acidental de números de CPF.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+          <h2 class="font-bold text-[#FF7A00] mb-1.5">3. Consentimento Explícito</h2>
+          <p class="text-slate-300 text-xs leading-relaxed">
+            Ao preencher o formulário “Quero Conhecer um GC”, você autoriza exclusivamente o contato de acolhimento via WhatsApp para indicação do grupo mais próximo.
+          </p>
+        </div>
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 p-4">
+          <h2 class="font-bold text-[#FF7A00] mb-1.5">4. Cobertura Atual</h2>
+          <p class="text-slate-300 text-xs leading-relaxed">
+            Atualmente contamos com <strong>{{ stats.total_gcs }}</strong> GCs mapeados em <strong>{{ stats.total_bairros }}</strong> bairros de <strong>{{ stats.total_cidades }}</strong> cidades.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

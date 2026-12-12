@@ -1,0 +1,53 @@
+<div class="space-y-4">
+  <div class="flex items-start justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="h-11 w-11 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 flex items-center justify-center text-lg font-black">
+        ✓
+      </div>
+      <div>
+        <h2 class="font-display text-lg sm:text-xl font-extrabold uppercase text-white">
+          Cadastro recebido, {{ interesse.nome }}!
+        </h2>
+        <p class="text-xs text-slate-300">
+          Nossa equipe de acolhimento entrará em contato pelo WhatsApp <strong>{{ interesse.telefone_whatsapp }}</strong>.
+        </p>
+      </div>
+    </div>
+    <button type="button"
+            onclick="window.fecharModalInteresse()"
+            class="rounded-full border border-slate-700 bg-slate-800 h-8 w-8 flex items-center justify-center text-slate-300 hover:text-white transition cursor-pointer">
+      ✕
+    </button>
+  </div>
+
+  {% if sugestoes %}
+    <div class="rounded-2xl border border-slate-800 bg-slate-900/75 p-4 space-y-2.5">
+      <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#FF7A00]">
+        GCs recomendados para você visitar
+      </p>
+      {% for gc in sugestoes %}
+        <div class="rounded-xl border border-slate-800 bg-[#0B1018] p-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs font-extrabold text-white truncate">{{ gc.nome }}</p>
+            <p class="text-[11px] text-orange-300">{{ gc.bairro }} · {{ gc.dia_semana_label }} às {{ gc.horario }}</p>
+            <p class="text-[11px] text-slate-400 truncate">{{ gc.ponto_referencia_publico }}</p>
+          </div>
+          {% if gc.whatsapp_url %}
+            <a href="{{ gc.whatsapp_url }}"
+               target="_blank"
+               rel="noopener noreferrer"
+               class="shrink-0 rounded-xl bg-emerald-500/20 border border-emerald-500/40 px-3 py-1.5 text-[11px] font-bold text-emerald-300 hover:bg-emerald-500/30 transition">
+              WhatsApp
+            </a>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <button type="button"
+          onclick="window.fecharModalInteresse()"
+          class="w-full rounded-full bg-gradient-to-r from-[#FF7A00] to-amber-500 px-5 py-3 text-xs font-black uppercase tracking-wider text-slate-950 hover:brightness-110 transition cursor-pointer">
+    Continuar explorando o mapa
+  </button>
+</div>

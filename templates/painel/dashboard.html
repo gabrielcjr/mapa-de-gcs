@@ -1,0 +1,93 @@
+{% extends "painel/base_painel.html" %}
+
+{% block painel_title %}Resumo{% endblock %}
+
+{% block painel_content %}
+<div class="flex flex-wrap items-center justify-between gap-4">
+  <div>
+    <h1 class="font-display text-2xl font-extrabold uppercase tracking-tight text-white">Visão Geral dos GCs</h1>
+    <p class="text-xs text-slate-400 mt-0.5">Gerencie grupos, coordenadas seguras e acolhimento de visitantes.</p>
+  </div>
+  <div class="flex items-center gap-2">
+    <a href="{% url 'painel:gc_criar' %}"
+       class="rounded-full bg-gradient-to-r from-[#FF7A00] to-amber-500 px-4 py-2.5 text-xs font-black uppercase tracking-wider text-slate-950 hover:brightness-110 transition">
+      + Novo GC
+    </a>
+    <a href="{% url 'painel:interessados_lista' %}"
+       class="rounded-full border border-slate-700 bg-slate-900 px-4 py-2.5 text-xs font-bold text-slate-200 hover:border-[#FF7A00] transition">
+      Ver Interessados ({{ leads_novos }} novos)
+    </a>
+  </div>
+</div>
+
+<!-- KPIs -->
+<section class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+  <div class="rounded-2xl border border-slate-800 bg-[#101827] p-4">
+    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">GCs Ativos</p>
+    <p class="text-3xl font-extrabold text-white mt-1">{{ stats.total_gcs }}</p>
+  </div>
+  <div class="rounded-2xl border border-slate-800 bg-[#101827] p-4">
+    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Bairros</p>
+    <p class="text-3xl font-extrabold text-white mt-1">{{ stats.total_bairros }}</p>
+  </div>
+  <div class="rounded-2xl border border-slate-800 bg-[#101827] p-4">
+    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Cidades</p>
+    <p class="text-3xl font-extrabold text-white mt-1">{{ stats.total_cidades }}</p>
+  </div>
+  <div class="rounded-2xl border border-orange-500/35 bg-orange-500/10 p-4">
+    <p class="text-[11px] font-bold uppercase tracking-wider text-[#FF7A00]">Leads Novos</p>
+    <p class="text-3xl font-extrabold text-white mt-1">{{ leads_novos }}</p>
+  </div>
+  <div class="rounded-2xl border border-slate-800 bg-[#101827] p-4">
+    <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Leads</p>
+    <p class="text-3xl font-extrabold text-white mt-1">{{ leads_total }}</p>
+  </div>
+</section>
+
+<div class="grid lg:grid-cols-2 gap-6">
+  <!-- Distribuição por Categoria -->
+  <section class="rounded-3xl border border-slate-800 bg-[#101827] p-5 space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="text-sm font-extrabold uppercase tracking-wider text-white">GCs por Categoria</h2>
+      <a href="{% url 'painel:categorias_lista' %}" class="text-xs font-bold text-[#FF7A00] hover:underline">Gerenciar →</a>
+    </div>
+    <div class="space-y-2">
+      {% for cat in stats.categorias %}
+        <div class="flex items-center justify-between rounded-2xl border border-slate-800 bg-slate-900/70 px-4 py-2.5">
+          <div class="flex items-center gap-2.5">
+            <span class="h-3 w-3 rounded-full" style="background-color: {{ cat.cor_hex }};"></span>
+            <span class="text-xs font-bold text-white">{{ cat.nome }}</span>
+            {% if cat.subtitulo %}
+              <span class="text-[10px] uppercase tracking-wider text-slate-400">{{ cat.subtitulo }}</span>
+            {% endif %}
+          </div>
+          <span class="text-sm font-extrabold text-slate-200">{{ cat.total }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Últimos Interessados -->
+  <section class="rounded-3xl border border-slate-800 bg-[#101827] p-5 space-y-3">
+    <div class="flex items-center justify-between">
+      <h2 class="text-sm font-extrabold uppercase tracking-wider text-white">Últimos Interessados</h2>
+      <a href="{% url 'painel:interessados_lista' %}" class="text-xs font-bold text-[#FF7A00] hover:underline">Fila completa →</a>
+    </div>
+    <div class="space-y-2">
+      {% for lead in ultimos_leads %}
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/70 px-4 py-2.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs font-bold text-white truncate">{{ lead.nome }}</p>
+            <p class="text-[11px] text-slate-400 truncate">{{ lead.bairro_preferencia }} · {{ lead.telefone_whatsapp }}</p>
+          </div>
+          <span class="shrink-0 rounded-full border border-slate-700 bg-slate-800 px-2.5 py-0.5 text-[10px] font-bold uppercase text-orange-300">
+            {{ lead.get_status_display }}
+          </span>
+        </div>
+      {% empty %}
+        <p class="text-xs text-slate-400 py-4 text-center">Nenhum interessado cadastrado ainda.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "painel/base_painel.html" %}
+
+{% block painel_title %}{{ titulo }}{% endblock %}
+
+{% block painel_content %}
+<div class="max-w-xl mx-auto rounded-3xl border border-slate-800 bg-[#101827] p-6 space-y-5">
+  <div class="flex items-center justify-between">
+    <h1 class="font-display text-xl font-extrabold uppercase tracking-tight text-white">{{ titulo }}</h1>
+    <a href="{% url 'painel:categorias_lista' %}" class="text-xs font-bold text-slate-400 hover:text-white">← Voltar</a>
+  </div>
+
+  <form method="post" class="space-y-4">
+    {% csrf_token %}
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Nome *</label>
+      {{ form.nome }}
+      {% if form.nome.errors %}<p class="mt-1 text-xs text-rose-400">{{ form.nome.errors|join:", " }}</p>{% endif %}
+    </div>
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Subtítulo Curto</label>
+        {{ form.subtitulo }}
+      </div>
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Cor no Mapa</label>
+        {{ form.cor_hex }}
+      </div>
+    </div>
+    <div>
+      <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Descrição</label>
+      {{ form.descricao }}
+    </div>
+    <div class="grid grid-cols-2 gap-4 items-center">
+      <div>
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300 mb-1">Ordem</label>
+        {{ form.ordem }}
+      </div>
+      <label class="flex items-center gap-2 text-xs font-bold text-slate-200 mt-5 cursor-pointer">
+        {{ form.ativa }} Categoria ativa
+      </label>
+    </div>
+    <button type="submit"
+            class="w-full rounded-full bg-gradient-to-r from-[#FF7A00] to-amber-500 px-6 py-3 text-xs font-black uppercase tracking-wider text-slate-950 hover:brightness-110 transition cursor-pointer">
+      Salvar Categoria
+    </button>
+  </form>
+</div>
+{% endblock %}

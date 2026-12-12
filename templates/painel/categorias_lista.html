@@ -1,0 +1,38 @@
+{% extends "painel/base_painel.html" %}
+
+{% block painel_title %}Categorias de GC{% endblock %}
+
+{% block painel_content %}
+<div class="flex items-center justify-between gap-4">
+  <div>
+    <h1 class="font-display text-2xl font-extrabold uppercase tracking-tight text-white">Categorias de GC</h1>
+    <p class="text-xs text-slate-400 mt-0.5">Configure nome, subtítulo, ordem de exibição e cor dos pinos.</p>
+  </div>
+  <a href="{% url 'painel:categoria_criar' %}"
+     class="rounded-full bg-gradient-to-r from-[#FF7A00] to-amber-500 px-5 py-2.5 text-xs font-black uppercase tracking-wider text-slate-950 hover:brightness-110 transition">
+    + Nova Categoria
+  </a>
+</div>
+
+<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+  {% for cat in categorias %}
+    <div class="rounded-3xl border border-slate-800 bg-[#101827] p-5 flex flex-col justify-between gap-4">
+      <div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider" style="color: {{ cat.cor_hex }};">
+            <span class="h-3 w-3 rounded-full" style="background: {{ cat.cor_hex }};"></span>
+            {{ cat.subtitulo|default:cat.slug }}
+          </span>
+          <span class="text-xs font-bold text-slate-400">Ordem {{ cat.ordem }}</span>
+        </div>
+        <h2 class="text-lg font-extrabold text-white mt-2">{{ cat.nome }}</h2>
+        <p class="text-xs text-slate-400 mt-1">{{ cat.descricao|default:"Sem descrição." }}</p>
+      </div>
+      <div class="flex items-center justify-between pt-3 border-t border-slate-800 text-xs">
+        <span class="font-bold text-slate-300">{{ cat.total_gcs }} GCs vinculados</span>
+        <a href="{% url 'painel:categoria_editar' cat.pk %}" class="font-bold text-[#FF7A00] hover:underline">Editar →</a>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

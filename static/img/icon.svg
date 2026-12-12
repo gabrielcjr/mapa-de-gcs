@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <rect width="128" height="128" rx="32" fill="#0B1018"/>
+  <circle cx="64" cy="64" r="46" fill="url(#gcGrad)"/>
+  <text x="64" y="77" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-weight="900" font-size="40" letter-spacing="-2" fill="#0B1018">GC</text>
+  <defs>
+    <linearGradient id="gcGrad" x1="18" y1="18" x2="110" y2="110" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FF7A00"/>
+      <stop offset="1" stop-color="#F59E0B"/>
+    </linearGradient>
+  </defs>
+</svg>

@@ -1,0 +1,140 @@
+name: CI & Docker Hub Publish
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+    types:
+      - opened
+      - synchronize
+      - reopened
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Lint & Pytest Suite
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_DB: mapa_de_gcs
+          POSTGRES_USER: gcmaps
+          POSTGRES_PASSWORD: gcmaps_ci_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U gcmaps -d mapa_de_gcs"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.14
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          allow-prereleases: true
+          cache: "pip"
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Build Tailwind CSS v4
+        run: |
+          npm ci
+          npm run build:css
+
+      - name: Run Linters (flake8, black, isort)
+        run: |
+          flake8 .
+          black --check . --config pyproject.toml
+          isort --check-only . --settings-file pyproject.toml
+
+      - name: Run Pytest Suite
+        env:
+          SECRET_KEY: ci-test-secret-key-mapa-de-gcs-2026
+          DEBUG: "False"
+          POSTGRES_HOST: 127.0.0.1
+          POSTGRES_PORT: "5432"
+          POSTGRES_DB: mapa_de_gcs
+          POSTGRES_USER: gcmaps
+          POSTGRES_PASSWORD: gcmaps_ci_password
+        run: pytest -v
+
+  publish:
+    name: Build & Push Mapa de GCs to Docker Hub
+    needs: test
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Docker Hub credentials
+        id: docker_creds
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          if [ -n "$DOCKERHUB_USERNAME" ] && [ -n "$DOCKERHUB_TOKEN" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "DOCKERHUB_USERNAME/DOCKERHUB_TOKEN não configurados nos secrets; pulando push no Docker Hub."
+          fi
+
+      - name: Set up QEMU (Multi-platform)
+        if: steps.docker_creds.outputs.enabled == 'true'
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        if: steps.docker_creds.outputs.enabled == 'true'
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to Docker Hub
+        if: steps.docker_creds.outputs.enabled == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Build and Push Multi-Arch Docker Image
+        if: steps.docker_creds.outputs.enabled == 'true'
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: |
+            ${{ secrets.DOCKERHUB_USERNAME }}/mapa-de-gcs:latest
+            ${{ secrets.DOCKERHUB_USERNAME }}/mapa-de-gcs:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Update Kubernetes Manifest Tag & Push to GitOps
+        if: steps.docker_creds.outputs.enabled == 'true'
+        run: |
+          sed -i "s|image: .*/mapa-de-gcs:.*|image: ${{ secrets.DOCKERHUB_USERNAME }}/mapa-de-gcs:${{ github.sha }}|g" k8s/gcmaps.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add k8s/gcmaps.yaml
+          git diff --staged --quiet || (git commit -m "chore(gitops): update mapa-de-gcs image tag to ${{ github.sha }} [skip ci]" && git push origin HEAD)

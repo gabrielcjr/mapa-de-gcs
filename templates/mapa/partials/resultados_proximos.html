@@ -1,0 +1,50 @@
+<div class="rounded-2xl border border-orange-500/35 bg-[#101827] p-3 space-y-2 shadow-xl"
+     {% if origem_busca %}data-origin-lat="{{ origem_busca.lat }}" data-origin-lng="{{ origem_busca.lng }}"{% endif %}>
+  <div class="flex items-center justify-between gap-2">
+    <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#FF7A00] truncate">
+      {% if origem_busca %}
+        Perto de {{ origem_busca.label }}
+      {% elif consulta %}
+        Resultados para "{{ consulta }}"
+      {% else %}
+        GCs encontrados
+      {% endif %}
+    </p>
+    <button type="button"
+            onclick="document.getElementById('resultados-proximos-panel').innerHTML=''"
+            class="text-[10px] font-bold text-slate-400 hover:text-white cursor-pointer">
+      Fechar ✕
+    </button>
+  </div>
+
+  {% if resultados %}
+    <div class="max-h-44 overflow-y-auto gc-scrollbar pr-1 space-y-1.5">
+      {% for gc in resultados %}
+        <div class="rounded-xl border border-slate-800 bg-slate-900/90 p-2.5 flex items-center justify-between gap-2">
+          <button type="button"
+                  data-focus-gc-id="{{ gc.id }}"
+                  data-lat="{{ gc.latitude }}"
+                  data-lng="{{ gc.longitude }}"
+                  class="min-w-0 text-left flex-1 cursor-pointer group">
+            <p class="text-xs font-bold text-white group-hover:text-orange-300 truncate">{{ gc.nome }}</p>
+            <p class="text-[10px] text-slate-400 truncate">
+              {{ gc.bairro }} · {{ gc.dia_semana_label }} {{ gc.horario }}
+              {% if gc.distancia_km is not None %}
+                · <strong class="text-orange-400">{{ gc.distancia_km }} km</strong>
+              {% endif %}
+            </p>
+          </button>
+          <button type="button"
+                  data-open-gc-modal="{% url 'mapa:quero_conhecer' %}?grupo_id={{ gc.id }}"
+                  class="shrink-0 rounded-lg bg-[#FF7A00] px-2.5 py-1 text-[10px] font-black uppercase text-slate-950 hover:brightness-110 transition cursor-pointer">
+            Visitar
+          </button>
+        </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="text-xs text-slate-400 py-1">
+      Nenhum GC encontrado para essa busca. Cadastre seu interesse e ajudaremos você!
+    </p>
+  {% endif %}
+</div>
