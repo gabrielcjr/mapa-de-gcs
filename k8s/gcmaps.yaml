@@ -108,7 +108,7 @@ spec:
     spec:
       containers:
         - name: web
-          image: gacarneirojrx/mapa-de-gcs:latest
+          image: gacarneirojrx/mapa-de-gcs:9c63569ab56deb96215c967c93361fd79ea585a0
           imagePullPolicy: Always
           envFrom:
             - secretRef:
