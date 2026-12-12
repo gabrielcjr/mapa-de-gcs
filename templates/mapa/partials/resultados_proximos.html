@@ -1,5 +1,5 @@
 <div class="rounded-2xl border border-orange-500/35 bg-[#101827] p-3 space-y-2 shadow-xl"
-     {% if origem_busca %}data-origin-lat="{{ origem_busca.lat }}" data-origin-lng="{{ origem_busca.lng }}"{% endif %}>
+     {% if origem_busca %}data-origin-lat="{{ origem_busca.lat|stringformat:'.6f' }}" data-origin-lng="{{ origem_busca.lng|stringformat:'.6f' }}"{% endif %}>
   <div class="flex items-center justify-between gap-2">
     <p class="text-[11px] font-extrabold uppercase tracking-wider text-[#FF7A00] truncate">
       {% if origem_busca %}
@@ -23,8 +23,8 @@
         <div class="rounded-xl border border-slate-800 bg-slate-900/90 p-2.5 flex items-center justify-between gap-2">
           <button type="button"
                   data-focus-gc-id="{{ gc.id }}"
-                  data-lat="{{ gc.latitude }}"
-                  data-lng="{{ gc.longitude }}"
+                  data-lat="{{ gc.latitude|stringformat:'.6f' }}"
+                  data-lng="{{ gc.longitude|stringformat:'.6f' }}"
                   class="min-w-0 text-left flex-1 cursor-pointer group">
             <p class="text-xs font-bold text-white group-hover:text-orange-300 truncate">{{ gc.nome }}</p>
             <p class="text-[10px] text-slate-400 truncate">

@@ -20,6 +20,12 @@
     return div.innerHTML;
   }
 
+  function parseCoord(valor, fallback) {
+    if (valor === null || valor === undefined || valor === "") return fallback;
+    const n = parseFloat(String(valor).replace(",", "."));
+    return Number.isFinite(n) ? n : fallback;
+  }
+
   document.addEventListener("DOMContentLoaded", function () {
     const mapContainer = document.getElementById("gc-map");
     if (!mapContainer || typeof L === "undefined") return;
@@ -30,8 +36,8 @@
       document.body.dataset.tileUrl ||
       "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
 
-    const defaultLat = parseFloat(mapContainer.dataset.lat || "-12.259720");
-    const defaultLng = parseFloat(mapContainer.dataset.lng || "-38.964720");
+    const defaultLat = parseCoord(mapContainer.dataset.lat, -12.25972);
+    const defaultLng = parseCoord(mapContainer.dataset.lng, -38.96472);
     const defaultZoom = parseInt(mapContainer.dataset.zoom || "13", 10);
 
     const map = L.map("gc-map", {
@@ -41,11 +47,29 @@
 
     L.control.zoom({ position: "topright" }).addTo(map);
 
-    L.tileLayer(tileUrl, {
+    let fallbackTilesAtivo = false;
+    const primaryTileLayer = L.tileLayer(tileUrl, {
       maxZoom: 19,
       subdomains: "abcd",
       attribution: "&copy; OpenStreetMap &copy; CARTO",
     }).addTo(map);
+
+    primaryTileLayer.on("tileerror", function () {
+      if (fallbackTilesAtivo) return;
+      fallbackTilesAtivo = true;
+      map.removeLayer(primaryTileLayer);
+      mapContainer.classList.remove("gc-map-dark");
+      mapContainer.classList.add("gc-map-osm-dark");
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors",
+      }).addTo(map);
+    });
+
+    if (typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(() => map.invalidateSize());
+      ro.observe(mapContainer);
+    }
 
     const markersLayer = L.layerGroup().addTo(map);
     let userLocationLayer = null;
@@ -118,7 +142,7 @@
 
     function criarIconePin(corHex, destaque) {
       const cor = corHex || "#FF7A00";
-      const size = destaque ? 20 : 14;
+      const size = destaque ? 20 : 16;
       return L.divIcon({
         className: "gc-div-icon",
         iconSize: [size, size],
@@ -208,14 +232,17 @@
 
       const coords = [];
       filtrados.forEach((gc) => {
-        const marker = L.marker([gc.latitude, gc.longitude], {
+        const lat = parseCoord(gc.latitude, null);
+        const lng = parseCoord(gc.longitude, null);
+        if (lat === null || lng === null) return;
+        const marker = L.marker([lat, lng], {
           icon: criarIconePin(gc.cor_hex, state.bairro !== ""),
           title: gc.nome,
         });
         marker.bindPopup(criarPopupHtml(gc), { maxWidth: 320 });
         marker.addTo(markersLayer);
         markerById.set(gc.id, marker);
-        coords.push([gc.latitude, gc.longitude]);
+        coords.push([lat, lng]);
       });
 
       atualizarBadgesEContadores(filtrados);
@@ -287,8 +314,8 @@
       const tickerBtn = ev.target.closest("[data-ticker-bairro]");
       if (tickerBtn) {
         const bairroNome = tickerBtn.dataset.tickerBairro || "";
-        const lat = parseFloat(tickerBtn.dataset.lat);
-        const lng = parseFloat(tickerBtn.dataset.lng);
+        const lat = parseCoord(tickerBtn.dataset.lat, NaN);
+        const lng = parseCoord(tickerBtn.dataset.lng, NaN);
         state.bairro = state.bairro === bairroNome ? "" : bairroNome;
         renderizarMarcadores(false);
         if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
@@ -309,8 +336,8 @@
       const focusGcBtn = ev.target.closest("[data-focus-gc-id]");
       if (focusGcBtn) {
         const gcId = parseInt(focusGcBtn.dataset.focusGcId, 10);
-        const lat = parseFloat(focusGcBtn.dataset.lat);
-        const lng = parseFloat(focusGcBtn.dataset.lng);
+        const lat = parseCoord(focusGcBtn.dataset.lat, NaN);
+        const lng = parseCoord(focusGcBtn.dataset.lng, NaN);
         if (!Number.isNaN(lat) && !Number.isNaN(lng)) {
           map.flyTo([lat, lng], 16, { duration: 0.7 });
           const marker = markerById.get(gcId);
@@ -417,20 +444,27 @@
     function alternarAbaMobile(aba) {
       if (!sidebarEl || !mapPanelEl) return;
       if (aba === "mapa") {
-        sidebarEl.classList.add("hidden", "lg:flex");
+        sidebarEl.classList.add("hidden");
+        sidebarEl.classList.remove("flex");
         mapPanelEl.classList.remove("hidden");
         mapPanelEl.classList.add("flex");
         setTimeout(() => map.invalidateSize(), 150);
         if (mobileTabMapa && mobileTabLista) {
           mobileTabMapa.classList.add("bg-[#FF7A00]", "text-slate-950");
+          mobileTabMapa.classList.remove("text-slate-300");
           mobileTabLista.classList.remove("bg-[#FF7A00]", "text-slate-950");
+          mobileTabLista.classList.add("text-slate-300");
         }
       } else {
         sidebarEl.classList.remove("hidden");
-        mapPanelEl.classList.add("hidden", "lg:flex");
+        sidebarEl.classList.add("flex");
+        mapPanelEl.classList.add("hidden");
+        mapPanelEl.classList.remove("flex");
         if (mobileTabMapa && mobileTabLista) {
           mobileTabLista.classList.add("bg-[#FF7A00]", "text-slate-950");
+          mobileTabLista.classList.remove("text-slate-300");
           mobileTabMapa.classList.remove("bg-[#FF7A00]", "text-slate-950");
+          mobileTabMapa.classList.add("text-slate-300");
         }
       }
     }
@@ -482,8 +516,8 @@
       if (ev.detail && ev.detail.target && ev.detail.target.id === "resultados-proximos-panel") {
         const originMeta = ev.detail.target.querySelector("[data-origin-lat]");
         if (originMeta) {
-          const oLat = parseFloat(originMeta.dataset.originLat);
-          const oLng = parseFloat(originMeta.dataset.originLng);
+          const oLat = parseCoord(originMeta.dataset.originLat, NaN);
+          const oLng = parseCoord(originMeta.dataset.originLng, NaN);
           if (!Number.isNaN(oLat) && !Number.isNaN(oLng)) {
             map.flyTo([oLat, oLng], 14, { duration: 0.75 });
           }
@@ -496,6 +530,7 @@
     if (bairrosTicker.length === 0) {
       renderizarMarcadores(false);
     }
+    setTimeout(() => map.invalidateSize(), 200);
     if (state.totem) {
       agendarResetTotem();
     }

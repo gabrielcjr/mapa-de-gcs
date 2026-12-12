@@ -73,6 +73,15 @@
   filter: sepia(0.18) hue-rotate(175deg) saturate(1.45) brightness(1.04) contrast(1.06);
 }
 
+.gc-map-osm-dark .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(185deg) brightness(84%) contrast(108%) saturate(55%);
+}
+
+.gc-div-icon {
+  background: transparent !important;
+  border: none !important;
+}
+
 .leaflet-control-zoom a {
   background-color: rgba(15, 23, 42, 0.9) !important;
   color: #f8fafc !important;
@@ -135,17 +144,19 @@
 }
 
 .gc-pin-halo {
+  display: block;
   position: absolute;
-  inset: -5px;
+  inset: -6px;
   border-radius: 9999px;
-  opacity: 0.36;
+  opacity: 0.38;
   animation: gcPulse 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
 .gc-pin-core {
+  display: block;
   position: relative;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
   border-radius: 9999px;
   border: 2px solid #fff7ed;
   box-shadow: 0 0 14px rgba(255, 122, 0, 0.85);

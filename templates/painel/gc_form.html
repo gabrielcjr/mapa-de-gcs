@@ -140,8 +140,8 @@
     </p>
     <div id="painel-picker-map"
          class="flex-1 min-h-[360px] rounded-2xl overflow-hidden border border-slate-800 gc-map-dark"
-         data-lat="{{ feira_lat }}"
-         data-lng="{{ feira_lng }}">
+         data-lat="{{ feira_lat|stringformat:'.6f' }}"
+         data-lng="{{ feira_lng|stringformat:'.6f' }}">
     </div>
   </div>
 </div>
@@ -153,12 +153,29 @@ document.addEventListener("DOMContentLoaded", function () {
   const lngInput = document.getElementById("id_longitude");
   if (!el || typeof L === "undefined" || !latInput || !lngInput) return;
 
-  const initLat = parseFloat(latInput.value || el.dataset.lat || "-12.259720");
-  const initLng = parseFloat(lngInput.value || el.dataset.lng || "-38.964720");
+  function parseCoord(v, fallback) {
+    const n = parseFloat(String(v || "").replace(",", "."));
+    return Number.isFinite(n) ? n : fallback;
+  }
+
+  const initLat = parseCoord(latInput.value || el.dataset.lat, -12.259720);
+  const initLng = parseCoord(lngInput.value || el.dataset.lng, -38.964720);
   const tileUrl = document.body.dataset.tileUrl || "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
 
   const map = L.map("painel-picker-map").setView([initLat, initLng], 14);
-  L.tileLayer(tileUrl, { maxZoom: 19, subdomains: "abcd" }).addTo(map);
+  let fallbackAtivo = false;
+  const primaryLayer = L.tileLayer(tileUrl, { maxZoom: 19, subdomains: "abcd" }).addTo(map);
+  primaryLayer.on("tileerror", function () {
+    if (fallbackAtivo) return;
+    fallbackAtivo = true;
+    map.removeLayer(primaryLayer);
+    el.classList.remove("gc-map-dark");
+    el.classList.add("gc-map-osm-dark");
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap contributors",
+    }).addTo(map);
+  });
   const marker = L.marker([initLat, initLng], { draggable: true }).addTo(map);
 
   function atualizar(lat, lng) {

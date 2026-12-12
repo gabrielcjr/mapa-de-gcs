@@ -22,6 +22,10 @@ def test_pagina_principal_e_modo_totem(client, gc_santa_monica, gc_sim, gc_sao_g
     assert "QUERO CONHECER UM GC" in html
     assert "TODOS OS GCS" in html
     assert "SANTA MÔNICA" in html
+    assert 'data-lat="-12.259720"' in html
+    assert 'data-lng="-38.964720"' in html
+    assert 'data-lat="-12,' not in html
+    assert '<main id="gc-map-panel" class="flex flex-1' in html
 
     m = re.search(
         r'<script id="gcs-initial-data" type="application/json">(.*?)</script>',
@@ -111,6 +115,8 @@ def test_busca_proximidade_cep_bairro_e_gps(
     assert resp_cep.status_code == 200
     html_cep = resp_cep.content.decode("utf-8")
     assert gc_santa_monica.nome in html_cep
+    assert 'data-origin-lat="-12.248500"' in html_cep
+    assert 'data-lat="-12.248500"' in html_cep
     assert html_cep.find(gc_santa_monica.nome) < html_cep.find(gc_sao_goncalo.nome)
 
     # Busca por GPS perto do SIM

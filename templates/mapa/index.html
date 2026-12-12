@@ -6,7 +6,7 @@
 {% block extra_head %}
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
-  <script src="{% static 'js/gc_maps.js' %}" defer></script>
+  <script src="{% static 'js/gc_maps.js' %}?v=2" defer></script>
 {% endblock %}
 
 {% block body_class %}h-[100dvh] overflow-hidden bg-[#0B1018] text-slate-100 {% if modo_totem %}totem-active{% endif %}{% endblock %}
@@ -23,18 +23,18 @@
       </div>
     </div>
     <div class="flex items-center rounded-xl bg-slate-900 p-1 border border-slate-800 text-xs font-bold">
-      <button id="mobile-tab-lista" type="button" class="px-3 py-1 rounded-lg bg-[#FF7A00] text-slate-950 transition cursor-pointer">
-        Lista
-      </button>
-      <button id="mobile-tab-mapa" type="button" class="px-3 py-1 rounded-lg text-slate-300 transition cursor-pointer">
+      <button id="mobile-tab-mapa" type="button" class="px-3 py-1 rounded-lg bg-[#FF7A00] text-slate-950 transition cursor-pointer">
         Mapa
+      </button>
+      <button id="mobile-tab-lista" type="button" class="px-3 py-1 rounded-lg text-slate-300 transition cursor-pointer">
+        Lista / Filtros
       </button>
     </div>
   </div>
 
   <!-- Sidebar Esquerda (Fiel ao layout do Reel GC Maps) -->
   <aside id="gc-sidebar"
-         class="w-full lg:w-[420px] xl:w-[445px] shrink-0 h-full flex flex-col bg-[#0B1018] border-r border-slate-800/80 px-5 sm:px-6 pt-4 pb-5 relative z-20 overflow-hidden">
+         class="hidden lg:flex w-full lg:w-[420px] xl:w-[445px] shrink-0 flex-1 min-h-0 lg:flex-none lg:h-full flex-col bg-[#0B1018] border-r border-slate-800/80 px-5 sm:px-6 pt-4 pb-5 relative z-20 overflow-hidden">
     <div class="pointer-events-none absolute -top-24 -left-24 h-64 w-64 rounded-full bg-[#FF7A00]/10 blur-3xl"></div>
 
     <!-- Barra Superior Discreta -->
@@ -224,20 +224,45 @@
   </aside>
 
   <!-- Canvas do Mapa Interativo à Direita -->
-  <main id="gc-map-panel" class="hidden lg:flex flex-1 relative h-full bg-[#0E1622] overflow-hidden">
+  <main id="gc-map-panel" class="flex flex-1 relative min-h-0 h-full bg-[#0E1622] overflow-hidden">
     <div id="gc-map"
          class="absolute inset-0 gc-map-dark"
-         data-lat="{{ feira_lat }}"
-         data-lng="{{ feira_lng }}"
+         data-lat="{{ feira_lat|stringformat:'.6f' }}"
+         data-lng="{{ feira_lng|stringformat:'.6f' }}"
          data-zoom="{{ feira_zoom }}"
          data-initial-category="{{ categoria_inicial }}"
          data-initial-city="{{ cidade_inicial }}"
          data-initial-day="{{ dia_inicial }}">
     </div>
 
+    <!-- Pílulas Rápidas de Categoria no Topo do Mapa (Mobile) -->
+    <div class="flex lg:hidden absolute top-3 inset-x-3 z-20 items-center gap-1.5 overflow-x-auto pb-1">
+      <button type="button"
+              data-category="todos"
+              data-name="TODOS OS GCS"
+              data-subtitle="NO MAPA"
+              data-color="#FF7A00"
+              data-count="{{ stats.total_gcs }}"
+              class="gc-cat-btn shrink-0 rounded-full border border-slate-700/80 bg-[#0B1018]/90 backdrop-blur-md px-3 py-1.5 text-[11px] font-extrabold uppercase text-white cursor-pointer">
+        Todos ({{ stats.total_gcs }})
+      </button>
+      {% for cat in stats.categorias %}
+        <button type="button"
+                data-category="{{ cat.slug }}"
+                data-name="{{ cat.nome|upper }}"
+                data-subtitle="{{ cat.subtitulo|default:cat.nome|upper }}"
+                data-color="{{ cat.cor_hex }}"
+                data-count="{{ cat.total }}"
+                class="gc-cat-btn shrink-0 flex items-center gap-1.5 rounded-full border border-slate-700/80 bg-[#0B1018]/90 backdrop-blur-md px-3 py-1.5 text-[11px] font-extrabold uppercase text-white cursor-pointer">
+          <span class="gc-cat-dot h-2 w-2 rounded-full" style="background-color: {{ cat.cor_hex }};"></span>
+          <span>{{ cat.nome }}</span>
+        </button>
+      {% endfor %}
+    </div>
+
     <!-- Chip Flutuante de Filtro Ativo (Topo Esquerdo do Mapa) -->
     <div id="active-filter-chip"
-         class="hidden absolute top-4 left-4 z-20 flex items-center gap-2 rounded-full bg-[#0B1018]/90 backdrop-blur-md border border-orange-500/40 px-3.5 py-1.5 text-xs font-bold text-slate-100 shadow-xl">
+         class="hidden absolute top-14 lg:top-4 left-4 z-20 flex items-center gap-2 rounded-full bg-[#0B1018]/90 backdrop-blur-md border border-orange-500/40 px-3.5 py-1.5 text-xs font-bold text-slate-100 shadow-xl">
       <span class="h-2 w-2 rounded-full bg-[#FF7A00]"></span>
       <span id="active-filter-text">Filtro ativo</span>
       <button id="btn-reset-filters"
@@ -247,8 +272,18 @@
       </button>
     </div>
 
+    <!-- CTA Flutuante no Mapa (Mobile) -->
+    <div class="flex sm:hidden absolute bottom-14 inset-x-3 z-20">
+      <button type="button"
+              onclick="window.abrirModalInteresseUrl('{% url 'mapa:quero_conhecer' %}')"
+              class="w-full flex items-center justify-between rounded-full bg-gradient-to-r from-[#FF7A00] to-amber-500 px-5 py-3 text-slate-950 font-black text-xs uppercase tracking-wider shadow-[0_12px_30px_-8px_rgba(255,122,0,0.75)] cursor-pointer">
+        <span>QUERO CONHECER UM GC</span>
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
+
     <!-- Selo Flutuante da Categoria Ativa (Canto Inferior Direito, acima do ticker) -->
-    <div class="pointer-events-none absolute bottom-14 right-4 sm:right-6 z-20 flex items-center gap-3.5 rounded-3xl bg-[#0B1018]/85 backdrop-blur-md border border-slate-800/90 px-4 py-3 shadow-2xl max-w-[92vw] sm:max-w-md">
+    <div class="hidden sm:flex pointer-events-none absolute bottom-14 right-4 sm:right-6 z-20 items-center gap-3.5 rounded-3xl bg-[#0B1018]/85 backdrop-blur-md border border-slate-800/90 px-4 py-3 shadow-2xl max-w-[92vw] sm:max-w-md">
       <div id="badge-cat-circle"
            class="h-14 w-14 sm:h-16 sm:w-16 shrink-0 rounded-full bg-gradient-to-br from-[#FF7A00] to-amber-400 text-slate-950 font-black text-xl sm:text-2xl flex items-center justify-center shadow-[0_0_28px_rgba(255,122,0,0.45)]">
         GC
@@ -273,8 +308,8 @@
         {% for b in stats.bairros_ticker %}
           <button type="button"
                   data-ticker-bairro="{{ b.bairro }}"
-                  data-lat="{{ b.lat }}"
-                  data-lng="{{ b.lng }}"
+                  data-lat="{{ b.lat|stringformat:'.6f' }}"
+                  data-lng="{{ b.lng|stringformat:'.6f' }}"
                   class="px-3 py-1 hover:text-[#FF7A00] transition cursor-pointer whitespace-nowrap">
             {{ b.bairro|upper }}
           </button>
@@ -283,8 +318,8 @@
         {% for b in stats.bairros_ticker %}
           <button type="button"
                   data-ticker-bairro="{{ b.bairro }}"
-                  data-lat="{{ b.lat }}"
-                  data-lng="{{ b.lng }}"
+                  data-lat="{{ b.lat|stringformat:'.6f' }}"
+                  data-lng="{{ b.lng|stringformat:'.6f' }}"
                   class="px-3 py-1 hover:text-[#FF7A00] transition cursor-pointer whitespace-nowrap">
             {{ b.bairro|upper }}
           </button>
